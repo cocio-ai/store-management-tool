@@ -84,6 +84,9 @@
         .doc-sign { margin-left: auto; max-width: 450px; font-size: 14px; }
         .doc-sign-row { display: flex; margin-bottom: 10px; align-items: flex-end; }
         .doc-sign-label { width: 120px; }
+        .g-label { font-weight: bold; pointer-events: none; }
+        .g-input { min-height: 16px; font-weight: normal; font-size: 12px; border-top: 1px dashed #bbb; margin-top: 2px; padding-top: 2px; cursor: text; white-space: pre-wrap; word-break: break-word; }
+        .date-cell { background: #fafafa; }
         .doc-sign-input { flex: 1; border-bottom: 1px solid #000; min-height: 20px; padding-left: 5px; cursor: text; }
         .doc-table { border-collapse: collapse; width: 100%; margin-bottom: 20px; margin-top: 10px;}
         .doc-table th, .doc-table td { border: 1px solid #000; padding: 8px; vertical-align: middle; }
@@ -117,7 +120,7 @@
             #sendoTable { height: 750px !important; max-height: 750px !important; margin: 0 auto !important; }
             #sendoTable .title-cell { height: 20px !important; font-size: 14px !important; padding: 0 !important; line-height: 20px !important; border-bottom: none !important; }
             #sendoTable th { height: 13px !important; font-size: 10px !important; padding: 0 !important; line-height: 13px !important; border: 1px solid #aaa !important; background: #f0f0f0 !important; }
-            #sendoTable td { height: 13px !important; font-size: 10px !important; padding: 0 1px !important; line-height: 13px !important; white-space: nowrap !important; overflow: hidden !important; border: 1px solid #aaa !important; }
+            #sendoTable td { min-height: 13px !important; font-size: 10px !important; padding: 0 1px !important; line-height: 1.15 !important; white-space: normal !important; overflow: visible !important; word-break: break-all !important; border: 1px solid #aaa !important; }
             #sendoTable th:nth-child(3n), #sendoTable td:nth-child(3n) { border-right: 2px solid #333 !important; }
             #sendoTable thead tr:last-child th { border-bottom: 2px solid #333 !important; }
             #sendoBody tr:nth-child(5n) td { border-bottom: 2px solid #333 !important; }
@@ -172,7 +175,7 @@
         body.export-mode #sendoTable { height: 750px !important; max-height: 750px !important; margin: 0 auto !important; }
         body.export-mode .title-cell { height: 20px !important; font-size: 14px !important; padding: 0 !important; line-height: 20px !important; border-bottom: none !important; }
         body.export-mode #sendoTable th { height: 13px !important; font-size: 10px !important; padding: 0 !important; line-height: 13px !important; border: 1px solid #aaa !important; background: #f0f0f0 !important; }
-        body.export-mode #sendoTable td { height: 13px !important; font-size: 10px !important; padding: 0 1px !important; line-height: 13px !important; white-space: nowrap !important; overflow: hidden !important; border: 1px solid #aaa !important; }
+        body.export-mode #sendoTable td { min-height: 13px !important; font-size: 10px !important; padding: 0 1px !important; line-height: 1.15 !important; white-space: normal !important; overflow: visible !important; word-break: break-all !important; border: 1px solid #aaa !important; }
         
         body.export-mode #sendoTable th:nth-child(3n), body.export-mode #sendoTable td:nth-child(3n) { border-right: 2px solid #333 !important; }
         body.export-mode #sendoTable thead tr:last-child th { border-bottom: 2px solid #333 !important; }
@@ -205,15 +208,20 @@
             <button class="action-btn save" onclick="saveData()">💾 データを保存</button>
             <button class="action-btn" onclick="window.print()">🖨️ そのまま印刷</button>
             <button class="action-btn img-export" onclick="exportToImage(this)">🖼️ 画像にする(ヘッダー回避)</button>
+            <button class="action-btn" onclick="exportData()">📤 書き出し</button>
+            <button class="action-btn" onclick="document.getElementById('importFile').click()">📥 読み込み</button>
+            <button class="action-btn" onclick="clearAllData()">🗑 全消去</button>
+            <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importData(this)">
+            <span id="saveStatus" style="align-self: center; font-size: 12px;"></span>
         </div>
     </div>
 
     <!-- タブメニュー -->
     <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('sendo')">非デイリー鮮度チェック</button>
-        <button class="tab-btn" onclick="switchTab('seiso')">島ゴンドラ清掃表</button>
-        <button class="tab-btn" onclick="switchTab('onboarding')">入社手続書類 (5点セット)</button>
-        <button class="tab-btn" onclick="switchTab('diploma')">卒業証書 (証書直接印刷)</button>
+        <button class="tab-btn active" data-tab="sendo" onclick="switchTab('sendo', this)">非デイリー鮮度チェック</button>
+        <button class="tab-btn" data-tab="seiso" onclick="switchTab('seiso', this)">島ゴンドラ清掃表</button>
+        <button class="tab-btn" data-tab="onboarding" onclick="switchTab('onboarding', this)">入社手続書類 (5点セット)</button>
+        <button class="tab-btn" data-tab="diploma" onclick="switchTab('diploma', this)">卒業証書 (証書直接印刷)</button>
     </div>
 
     <!-- タブ1: 非デイリー鮮度チェック表 -->
@@ -222,6 +230,7 @@
             対象年月を選択: 
             <select id="yearSelect" onchange="generateSendoTable()"></select> 年
             <select id="monthSelect" onchange="generateSendoTable()"></select> 月
+            <button class="action-btn" style="margin-left: 10px; font-size: 12px; padding: 6px 10px;" onclick="clearSendoMonth()">🗑 この月の記録を消す</button>
         </div>
         <table id="sendoTable" class="op-table">
             <colgroup><col style="width: 9%;"> <col style="width: 17%;"> <col style="width: 7%;"><col style="width: 9%;"> <col style="width: 17%;"> <col style="width: 7%;"><col style="width: 9%;"> <col style="width: 17%;"> <col style="width: 8%;"></colgroup>
@@ -238,6 +247,9 @@
         <div style="font-size: 20px; font-weight: bold; text-align: center; margin-bottom: 15px; letter-spacing: 2px;">
             ゴンドラ定期清掃表 (非デイリー鮮度チェック確認表)
         </div>
+        <div class="controls" style="text-align: right;">
+            <button class="action-btn" style="font-size: 12px; padding: 6px 10px;" onclick="clearSeiso()">🗑 清掃の記入を全部消す（ゴンドラ番号は残ります）</button>
+        </div>
         <table id="seisoTable" class="op-table">
             <colgroup>
                 <col style="width: 9.7%;"> <col style="width: 9.4%;"> <col style="width: 4.1%;">
@@ -247,87 +259,87 @@
                 <col style="width: 8.5%;">
             </colgroup>
             <tbody id="seisoBody">
-                <tr style="height: 10px;"><td class="no-border" colspan="12"></td><td rowspan="3" class="center-cell bg-register" contenteditable="true" data-key="s_2_13">H/C</td></tr>
-                <tr class="gondola-row-short"><td colspan="11" class="center-cell bg-register" contenteditable="true" data-key="s_3_1">レジカウンター</td><td class="no-border"></td></tr>
+                <tr style="height: 10px;"><td class="no-border" colspan="12"></td><td rowspan="3" class="center-cell bg-register"><div class="g-label">H/C</div><div class="g-input" contenteditable="true" data-key="s_2_13"></div></td></tr>
+                <tr class="gondola-row-short"><td colspan="11" class="center-cell bg-register"><div class="g-label">レジカウンター</div><div class="g-input" contenteditable="true" data-key="s_3_1"></div></td><td class="no-border"></td></tr>
                 <tr style="height: 15px;"><td colspan="12" class="no-border"></td></tr>
                 
                 <tr class="gondola-row">
-                    <td colspan="2" contenteditable="true" data-key="s_5_1">101 (日)</td><td class="no-border bg-aisle"></td>
-                    <td colspan="2" contenteditable="true" data-key="s_5_4">201 (月)</td><td class="no-border bg-aisle"></td>
-                    <td rowspan="3" colspan="2" class="center-cell bg-ice" contenteditable="true" data-key="s_5_7">アイスケース①</td><td class="no-border bg-aisle"></td>
-                    <td rowspan="3" colspan="2" class="center-cell bg-ice" contenteditable="true" data-key="s_5_10">アイスケース②</td><td class="no-border bg-aisle"></td>
-                    <td class="bg-chilled" contenteditable="true" data-key="s_5_13">米飯</td>
+                    <td colspan="2"><div class="g-label">101 (日)</div><div class="g-input" contenteditable="true" data-key="s_5_1"></div></td><td class="no-border bg-aisle"></td>
+                    <td colspan="2"><div class="g-label">201 (月)</div><div class="g-input" contenteditable="true" data-key="s_5_4"></div></td><td class="no-border bg-aisle"></td>
+                    <td rowspan="3" colspan="2" class="center-cell bg-ice"><div class="g-label">アイスケース①</div><div class="g-input" contenteditable="true" data-key="s_5_7"></div></td><td class="no-border bg-aisle"></td>
+                    <td rowspan="3" colspan="2" class="center-cell bg-ice"><div class="g-label">アイスケース②</div><div class="g-input" contenteditable="true" data-key="s_5_10"></div></td><td class="no-border bg-aisle"></td>
+                    <td class="bg-chilled"><div class="g-label">米飯</div><div class="g-input" contenteditable="true" data-key="s_5_13"></div></td>
                 </tr>
                 <tr class="gondola-row-tall">
-                    <td contenteditable="true" data-key="s_6_1">102 (日)</td><td contenteditable="true" data-key="s_6_2">108 (日)</td><td class="no-border bg-aisle"></td>
-                    <td contenteditable="true" data-key="s_6_4">202 (月)</td><td contenteditable="true" data-key="s_6_5">208 (火)</td><td class="no-border bg-aisle"></td>
+                    <td><div class="g-label">102 (日)</div><div class="g-input" contenteditable="true" data-key="s_6_1"></div></td><td><div class="g-label">108 (日)</div><div class="g-input" contenteditable="true" data-key="s_6_2"></div></td><td class="no-border bg-aisle"></td>
+                    <td><div class="g-label">202 (月)</div><div class="g-input" contenteditable="true" data-key="s_6_4"></div></td><td><div class="g-label">208 (火)</div><div class="g-input" contenteditable="true" data-key="s_6_5"></div></td><td class="no-border bg-aisle"></td>
                     <td class="no-border bg-aisle"></td><td class="no-border bg-aisle"></td>
-                    <td class="bg-chilled" contenteditable="true" data-key="s_6_13">チルド①</td>
+                    <td class="bg-chilled"><div class="g-label">チルド①</div><div class="g-input" contenteditable="true" data-key="s_6_13"></div></td>
                 </tr>
                 <tr class="gondola-row-tall">
-                    <td contenteditable="true" data-key="s_7_1">103</td><td contenteditable="true" data-key="s_7_2">107 (日)</td><td class="no-border bg-aisle"></td>
-                    <td contenteditable="true" data-key="s_7_4">203 (月)</td><td contenteditable="true" data-key="s_7_5">207 (火)</td><td class="no-border bg-aisle"></td>
+                    <td><div class="g-label">103</div><div class="g-input" contenteditable="true" data-key="s_7_1"></div></td><td><div class="g-label">107 (日)</div><div class="g-input" contenteditable="true" data-key="s_7_2"></div></td><td class="no-border bg-aisle"></td>
+                    <td><div class="g-label">203 (月)</div><div class="g-input" contenteditable="true" data-key="s_7_4"></div></td><td><div class="g-label">207 (火)</div><div class="g-input" contenteditable="true" data-key="s_7_5"></div></td><td class="no-border bg-aisle"></td>
                     <td class="no-border bg-aisle"></td><td class="no-border bg-aisle"></td>
-                    <td class="bg-chilled" contenteditable="true" data-key="s_7_13">チルド②</td>
+                    <td class="bg-chilled"><div class="g-label">チルド②</div><div class="g-input" contenteditable="true" data-key="s_7_13"></div></td>
                 </tr>
                 <tr class="gondola-row-tall">
-                    <td contenteditable="true" data-key="s_8_1">104</td><td contenteditable="true" data-key="s_8_2">106</td><td class="no-border bg-aisle"></td>
-                    <td contenteditable="true" data-key="s_8_4">204 (月)</td><td contenteditable="true" data-key="s_8_5">206 (火)</td><td class="no-border bg-aisle"></td>
-                    <td colspan="2" class="center-cell bg-aisle" contenteditable="true" data-key="s_8_7">通路</td><td class="no-border bg-aisle"></td>
-                    <td colspan="2" class="center-cell bg-aisle" contenteditable="true" data-key="s_8_10">通路</td><td class="no-border bg-aisle"></td>
-                    <td class="bg-chilled" contenteditable="true" data-key="s_8_13">チルド③</td>
+                    <td><div class="g-label">104</div><div class="g-input" contenteditable="true" data-key="s_8_1"></div></td><td><div class="g-label">106</div><div class="g-input" contenteditable="true" data-key="s_8_2"></div></td><td class="no-border bg-aisle"></td>
+                    <td><div class="g-label">204 (月)</div><div class="g-input" contenteditable="true" data-key="s_8_4"></div></td><td><div class="g-label">206 (火)</div><div class="g-input" contenteditable="true" data-key="s_8_5"></div></td><td class="no-border bg-aisle"></td>
+                    <td colspan="2" class="center-cell bg-aisle"><div class="g-label">通路</div><div class="g-input" contenteditable="true" data-key="s_8_7"></div></td><td class="no-border bg-aisle"></td>
+                    <td colspan="2" class="center-cell bg-aisle"><div class="g-label">通路</div><div class="g-input" contenteditable="true" data-key="s_8_10"></div></td><td class="no-border bg-aisle"></td>
+                    <td class="bg-chilled"><div class="g-label">チルド③</div><div class="g-input" contenteditable="true" data-key="s_8_13"></div></td>
                 </tr>
                 
                 <tr class="gondola-row">
-                    <td colspan="2" contenteditable="true" data-key="s_9_1">105</td><td class="no-border bg-aisle"></td>
-                    <td colspan="2" contenteditable="true" data-key="s_9_4">205 (火)</td><td class="no-border bg-aisle"></td>
-                    <td contenteditable="true" data-key="s_9_7">301 (金)</td>
+                    <td colspan="2"><div class="g-label">105</div><div class="g-input" contenteditable="true" data-key="s_9_1"></div></td><td class="no-border bg-aisle"></td>
+                    <td colspan="2"><div class="g-label">205 (火)</div><div class="g-input" contenteditable="true" data-key="s_9_4"></div></td><td class="no-border bg-aisle"></td>
+                    <td><div class="g-label">301 (金)</div><div class="g-input" contenteditable="true" data-key="s_9_7"></div></td>
                     <td contenteditable="true" data-key="s_9_8" style="position:relative;">311</td>
                     <td rowspan="4" class="no-border bg-aisle"></td>
-                    <td rowspan="4" colspan="2" class="center-cell bg-ice" contenteditable="true" data-key="s_9_10">アイスケース③</td><td class="no-border bg-aisle"></td>
-                    <td class="bg-chilled" contenteditable="true" data-key="s_9_13">チルド④</td>
+                    <td rowspan="4" colspan="2" class="center-cell bg-ice"><div class="g-label">アイスケース③</div><div class="g-input" contenteditable="true" data-key="s_9_10"></div></td><td class="no-border bg-aisle"></td>
+                    <td class="bg-chilled"><div class="g-label">チルド④</div><div class="g-input" contenteditable="true" data-key="s_9_13"></div></td>
                 </tr>
                 <tr class="gondola-row-short">
-                    <td colspan="2" class="bg-aisle" contenteditable="true" data-key="s_10_1">通路</td><td class="no-border bg-aisle"></td>
-                    <td colspan="2" class="bg-aisle" contenteditable="true" data-key="s_10_4">通路</td><td class="no-border bg-aisle"></td>
-                    <td rowspan="2" contenteditable="true" data-key="s_10_7">302 (金)</td>
-                    <td rowspan="2" contenteditable="true" data-key="s_10_8">310</td>
+                    <td colspan="2" class="bg-aisle"><div class="g-label">通路</div><div class="g-input" contenteditable="true" data-key="s_10_1"></div></td><td class="no-border bg-aisle"></td>
+                    <td colspan="2" class="bg-aisle"><div class="g-label">通路</div><div class="g-input" contenteditable="true" data-key="s_10_4"></div></td><td class="no-border bg-aisle"></td>
+                    <td rowspan="2"><div class="g-label">302 (金)</div><div class="g-input" contenteditable="true" data-key="s_10_7"></div></td>
+                    <td rowspan="2"><div class="g-label">310</div><div class="g-input" contenteditable="true" data-key="s_10_8"></div></td>
                     <td class="no-border bg-aisle"></td>
-                    <td rowspan="2" class="bg-chilled" contenteditable="true" data-key="s_10_13">チルド⑤</td>
+                    <td rowspan="2" class="bg-chilled"><div class="g-label">チルド⑤</div><div class="g-input" contenteditable="true" data-key="s_10_13"></div></td>
                 </tr>
                 <tr class="gondola-row">
-                    <td colspan="2" contenteditable="true" data-key="s_11_1">109 (月)</td><td class="no-border bg-aisle"></td>
-                    <td colspan="2" contenteditable="true" data-key="s_11_4">209 (水)</td><td class="no-border bg-aisle"></td><td class="no-border bg-aisle"></td>
+                    <td colspan="2"><div class="g-label">109 (月)</div><div class="g-input" contenteditable="true" data-key="s_11_1"></div></td><td class="no-border bg-aisle"></td>
+                    <td colspan="2"><div class="g-label">209 (水)</div><div class="g-input" contenteditable="true" data-key="s_11_4"></div></td><td class="no-border bg-aisle"></td><td class="no-border bg-aisle"></td>
                 </tr>
                 <tr class="gondola-row-tall">
-                    <td contenteditable="true" data-key="s_12_1">110</td><td contenteditable="true" data-key="s_12_2">116</td><td class="no-border bg-aisle"></td>
-                    <td contenteditable="true" data-key="s_12_4">210 (水)</td><td contenteditable="true" data-key="s_12_5">216 (木)</td><td class="no-border bg-aisle"></td>
-                    <td contenteditable="true" data-key="s_12_7">303 (金)</td><td contenteditable="true" data-key="s_12_8">309 (土)</td><td class="no-border bg-aisle"></td>
-                    <td class="bg-chilled" contenteditable="true" data-key="s_12_13">チルド⑥</td>
+                    <td><div class="g-label">110</div><div class="g-input" contenteditable="true" data-key="s_12_1"></div></td><td><div class="g-label">116</div><div class="g-input" contenteditable="true" data-key="s_12_2"></div></td><td class="no-border bg-aisle"></td>
+                    <td><div class="g-label">210 (水)</div><div class="g-input" contenteditable="true" data-key="s_12_4"></div></td><td><div class="g-label">216 (木)</div><div class="g-input" contenteditable="true" data-key="s_12_5"></div></td><td class="no-border bg-aisle"></td>
+                    <td><div class="g-label">303 (金)</div><div class="g-input" contenteditable="true" data-key="s_12_7"></div></td><td><div class="g-label">309 (土)</div><div class="g-input" contenteditable="true" data-key="s_12_8"></div></td><td class="no-border bg-aisle"></td>
+                    <td class="bg-chilled"><div class="g-label">チルド⑥</div><div class="g-input" contenteditable="true" data-key="s_12_13"></div></td>
                 </tr>
                 <tr class="gondola-row-tall">
-                    <td contenteditable="true" data-key="s_13_1">111</td><td contenteditable="true" data-key="s_13_2">115</td><td class="no-border bg-aisle"></td>
-                    <td contenteditable="true" data-key="s_13_4">211 (水)</td><td contenteditable="true" data-key="s_13_5">215 (木)</td><td class="no-border bg-aisle"></td>
-                    <td contenteditable="true" data-key="s_13_7">304 (金)</td><td contenteditable="true" data-key="s_13_8">308 (土)</td><td class="no-border bg-aisle"></td>
-                    <td class="center-cell" contenteditable="true" data-key="s_13_10">401</td><td class="center-cell bg-chilled" contenteditable="true" data-key="s_13_11">中島チルド</td><td class="no-border bg-aisle"></td>
-                    <td class="bg-chilled" contenteditable="true" data-key="s_13_13">チルド⑦</td>
+                    <td><div class="g-label">111</div><div class="g-input" contenteditable="true" data-key="s_13_1"></div></td><td><div class="g-label">115</div><div class="g-input" contenteditable="true" data-key="s_13_2"></div></td><td class="no-border bg-aisle"></td>
+                    <td><div class="g-label">211 (水)</div><div class="g-input" contenteditable="true" data-key="s_13_4"></div></td><td><div class="g-label">215 (木)</div><div class="g-input" contenteditable="true" data-key="s_13_5"></div></td><td class="no-border bg-aisle"></td>
+                    <td><div class="g-label">304 (金)</div><div class="g-input" contenteditable="true" data-key="s_13_7"></div></td><td><div class="g-label">308 (土)</div><div class="g-input" contenteditable="true" data-key="s_13_8"></div></td><td class="no-border bg-aisle"></td>
+                    <td class="center-cell"><div class="g-label">401</div><div class="g-input" contenteditable="true" data-key="s_13_10"></div></td><td class="center-cell bg-chilled"><div class="g-label">中島チルド</div><div class="g-input" contenteditable="true" data-key="s_13_11"></div></td><td class="no-border bg-aisle"></td>
+                    <td class="bg-chilled"><div class="g-label">チルド⑦</div><div class="g-input" contenteditable="true" data-key="s_13_13"></div></td>
                 </tr>
                 <tr class="gondola-row-tall">
-                    <td contenteditable="true" data-key="s_14_1">112</td><td contenteditable="true" data-key="s_14_2">114</td><td class="no-border bg-aisle"></td>
-                    <td contenteditable="true" data-key="s_14_4">212 (水)</td><td contenteditable="true" data-key="s_14_5">214 (木)</td><td class="no-border bg-aisle"></td>
-                    <td contenteditable="true" data-key="s_14_7">305 (金)</td><td contenteditable="true" data-key="s_14_8">307 (土)</td><td class="no-border bg-aisle"></td>
-                    <td class="center-cell" contenteditable="true" data-key="s_14_10">402</td><td class="center-cell bg-chilled" contenteditable="true" data-key="s_14_11">中島チルド</td><td class="no-border bg-aisle"></td>
-                    <td rowspan="2" class="bg-chilled" contenteditable="true" data-key="s_14_13">チルド⑧</td>
+                    <td><div class="g-label">112</div><div class="g-input" contenteditable="true" data-key="s_14_1"></div></td><td><div class="g-label">114</div><div class="g-input" contenteditable="true" data-key="s_14_2"></div></td><td class="no-border bg-aisle"></td>
+                    <td><div class="g-label">212 (水)</div><div class="g-input" contenteditable="true" data-key="s_14_4"></div></td><td><div class="g-label">214 (木)</div><div class="g-input" contenteditable="true" data-key="s_14_5"></div></td><td class="no-border bg-aisle"></td>
+                    <td><div class="g-label">305 (金)</div><div class="g-input" contenteditable="true" data-key="s_14_7"></div></td><td><div class="g-label">307 (土)</div><div class="g-input" contenteditable="true" data-key="s_14_8"></div></td><td class="no-border bg-aisle"></td>
+                    <td class="center-cell"><div class="g-label">402</div><div class="g-input" contenteditable="true" data-key="s_14_10"></div></td><td class="center-cell bg-chilled"><div class="g-label">中島チルド</div><div class="g-input" contenteditable="true" data-key="s_14_11"></div></td><td class="no-border bg-aisle"></td>
+                    <td rowspan="2" class="bg-chilled"><div class="g-label">チルド⑧</div><div class="g-input" contenteditable="true" data-key="s_14_13"></div></td>
                 </tr>
                 <tr class="gondola-row">
-                    <td colspan="2" contenteditable="true" data-key="s_15_1">113 (日)</td><td class="no-border bg-aisle"></td>
-                    <td colspan="2" contenteditable="true" data-key="s_15_4">213 (木)</td><td class="no-border bg-aisle"></td>
-                    <td colspan="2" contenteditable="true" data-key="s_15_7">306 (土)</td><td class="no-border bg-aisle"></td>
-                    <td colspan="2" class="center-cell" contenteditable="true" data-key="s_15_10">403</td><td class="no-border bg-aisle"></td>
+                    <td colspan="2"><div class="g-label">113 (日)</div><div class="g-input" contenteditable="true" data-key="s_15_1"></div></td><td class="no-border bg-aisle"></td>
+                    <td colspan="2"><div class="g-label">213 (木)</div><div class="g-input" contenteditable="true" data-key="s_15_4"></div></td><td class="no-border bg-aisle"></td>
+                    <td colspan="2"><div class="g-label">306 (土)</div><div class="g-input" contenteditable="true" data-key="s_15_7"></div></td><td class="no-border bg-aisle"></td>
+                    <td colspan="2" class="center-cell"><div class="g-label">403</div><div class="g-input" contenteditable="true" data-key="s_15_10"></div></td><td class="no-border bg-aisle"></td>
                 </tr>
                 <tr class="gondola-row-tall">
                     <td colspan="12" class="no-border"></td>
-                    <td class="center-cell bg-chilled" contenteditable="true" data-key="s_16_13">壁面 (土)</td>
+                    <td class="center-cell bg-chilled"><div class="g-label">壁面 (土)</div><div class="g-input" contenteditable="true" data-key="s_16_13"></div></td>
                 </tr>
             </tbody>
         </table>
@@ -346,7 +358,7 @@
     <!-- タブ3: 入社手続書類 -->
     <div id="onboarding" class="tab-content doc-wrapper">
         <div class="doc-page">
-            <div class="print-control"><label><input type="checkbox" checked onchange="togglePrint(this)"> 🖨️ この書類を印刷する</label></div>
+            <div class="print-control"><label><input type="checkbox" class="print-toggle" checked onchange="togglePrint(this)"> 🖨️ この書類を印刷する</label></div>
             <div class="doc-title">労 働 条 件 通 知 書</div>
             <div style="font-size: 16px; margin-bottom: 15px;">
                 <span class="fill-blank" contenteditable="true" data-key="doc1_emp_name_top" style="min-width: 150px; display: inline-block;"></span> 殿
@@ -387,13 +399,13 @@
         </div>
 
         <div class="doc-page">
-            <div class="print-control"><label><input type="checkbox" checked onchange="togglePrint(this)"> 🖨️ この書類を印刷する</label></div>
+            <div class="print-control"><label><input type="checkbox" class="print-toggle" checked onchange="togglePrint(this)"> 🖨️ この書類を印刷する</label></div>
             <div class="doc-title"><span class="doc-title-line">誓　　約　　書</span></div>
-            <div class="doc-to">セブンーイレブン<br>尾張旭晴丘町池上　店<br>オーナー　蟹江明雄　殿</div>
+            <div class="doc-to">セブン-イレブン<br>尾張旭晴丘町池上　店<br>オーナー　蟹江明雄　殿</div>
             <div class="doc-body">
-                <p>私は、セブンーイレブン店の社会的使命をよく理解し、その実現のため誠心誠意職務にはげむとともに、業務命令を遵守します。</p>
+                <p>私は、セブン-イレブン店の社会的使命をよく理解し、その実現のため誠心誠意職務に励むとともに、業務命令を遵守します。</p>
                 <p>私は、前項の貴店理念に基づく、『お店の基本ルール』の内容についての説明を受け、理解すると同時にその内容に則した行動遵守を誓います。</p>
-                <p>本誓約書に違反し、その違反によって貴店に与えた損害について、賠償の責を負うことに意義ありません。</p>
+                <p>本誓約書に違反し、その違反によって貴店に与えた損害について、賠償の責を負うことに異議ありません。</p>
             </div>
             <div class="doc-date">２０ <span class="fill-blank" contenteditable="true" data-key="doc2_y"></span> 年 <span class="fill-blank" contenteditable="true" data-key="doc2_m"></span> 月 <span class="fill-blank" contenteditable="true" data-key="doc2_d"></span> 日</div>
             <div class="doc-sign">
@@ -403,14 +415,14 @@
         </div>
 
         <div class="doc-page">
-            <div class="print-control"><label><input type="checkbox" checked onchange="togglePrint(this)"> 🖨️ この書類を印刷する</label></div>
+            <div class="print-control"><label><input type="checkbox" class="print-toggle" checked onchange="togglePrint(this)"> 🖨️ この書類を印刷する</label></div>
             <div class="doc-title"><span class="doc-title-line">就　業　承　諾　書</span></div>
-            <div class="doc-to">セブンーイレブン<br>尾張旭晴丘町池上　店<br>オーナー　蟹江明雄　殿</div>
+            <div class="doc-to">セブン-イレブン<br>尾張旭晴丘町池上　店<br>オーナー　蟹江明雄　殿</div>
             <div class="doc-body"><p>私は、親権者(後見人)として、貴店において下記の者が、記載内容のとおり就業することを承諾致します。</p></div>
             <table class="doc-table">
                 <tr><th>就業者氏名</th><td><span class="fill-blank" contenteditable="true" data-key="doc3_emp_name" style="width: 50%;"></span> 年齢 <span class="fill-blank" contenteditable="true" data-key="doc3_emp_age"></span> 才</td></tr>
                 <tr><th>業務内容</th><td>レジ接客、清掃、検品、発注、帳票作成等<br>販売に関わる作業全般</td></tr>
-                <tr><th>就業時間及び<br>勤務時間</th><td>上記就業者及び貴店(貴殿)が『労働契約書』で取交わした内容のとおり</td></tr>
+                <tr><th>就業時間及び<br>勤務時間</th><td>上記就業者及び貴店(貴殿)が『労働契約書』で取り交わした内容のとおり</td></tr>
             </table>
             <div class="doc-date">２０ <span class="fill-blank" contenteditable="true" data-key="doc3_y"></span> 年 <span class="fill-blank" contenteditable="true" data-key="doc3_m"></span> 月 <span class="fill-blank" contenteditable="true" data-key="doc3_d"></span> 日</div>
             <div class="doc-sign">
@@ -422,9 +434,9 @@
         </div>
 
         <div class="doc-page">
-            <div class="print-control"><label><input type="checkbox" checked onchange="togglePrint(this)"> 🖨️ この書類を印刷する</label></div>
+            <div class="print-control"><label><input type="checkbox" class="print-toggle" checked onchange="togglePrint(this)"> 🖨️ この書類を印刷する</label></div>
             <div class="doc-title"><span class="doc-title-line">身　元　保　証　契　約　書</span></div>
-            <div class="doc-to">セブンーイレブン<br>尾張旭晴丘町池上　店<br>オーナー　蟹江明雄　殿</div>
+            <div class="doc-to">セブン-イレブン<br>尾張旭晴丘町池上　店<br>オーナー　蟹江明雄　殿</div>
             <div class="doc-sign" style="width: 100%; margin-bottom: 20px;">
                 <div class="doc-sign-row"><div class="doc-sign-label" style="width: 80px;">(本人) 氏名</div><div class="doc-sign-input" contenteditable="true" data-key="doc4_emp_name" style="max-width: 300px;"></div></div>
             </div>
@@ -433,7 +445,7 @@
                 <ol>
                     <li>本契約の有効期限は、5年間とします。</li>
                     <li>労働契約にしたがい、本人の就業期間中、金銭、小切手等有価証券類の保管、出納等、責任ある業務に就かせることを了承致します。</li>
-                    <li>本人が貴店との労働契約に対し、故意、または過失によって万一貴店に損害を与えた場合は、本人と連携してただちに貴店の受けた損害を賠償します。</li>
+                    <li>本人が貴店との労働契約に対し、故意、または過失によって万一貴店に損害を与えた場合は、本人と連帯してただちに貴店の受けた損害を賠償します。</li>
                 </ol>
             </div>
             <div class="doc-date">２０ <span class="fill-blank" contenteditable="true" data-key="doc4_y"></span> 年 <span class="fill-blank" contenteditable="true" data-key="doc4_m"></span> 月 <span class="fill-blank" contenteditable="true" data-key="doc4_d"></span> 日</div>
@@ -446,7 +458,7 @@
         </div>
 
         <div class="doc-page">
-            <div class="print-control"><label><input type="checkbox" checked onchange="togglePrint(this)"> 🖨️ この書類を印刷する</label></div>
+            <div class="print-control"><label><input type="checkbox" class="print-toggle" checked onchange="togglePrint(this)"> 🖨️ この書類を印刷する</label></div>
             
             <div style="text-align: center;">
                 <div style="font-size: 18px; margin-bottom: 30px; font-weight: bold; border-bottom: 1px solid #000; display: inline-block; padding-bottom: 5px; text-align: center;">
@@ -532,11 +544,12 @@
     </div>
 
     <script>
-        function switchTab(tabId) {
+        function switchTab(tabId, btn) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
             document.getElementById(tabId).classList.add('active');
-            event.target.classList.add('active');
+            if (btn) btn.classList.add('active');
+            localStorage.setItem('smt_tab', tabId);
         }
 
         function togglePrint(checkbox) {
@@ -546,6 +559,18 @@
             } else {
                 page.classList.add('exclude-print');
             }
+            document.querySelectorAll('.print-toggle').forEach((c, i) => localStorage.setItem('smt_print_' + i, c.checked ? '1' : '0'));
+        }
+
+        function restorePrintToggles() {
+            document.querySelectorAll('.print-toggle').forEach((c, i) => {
+                const v = localStorage.getItem('smt_print_' + i);
+                if (v !== null) {
+                    c.checked = (v === '1');
+                    const page = c.closest('.doc-page');
+                    if (page) page.classList.toggle('exclude-print', !c.checked);
+                }
+            });
         }
 
         function initDateSelect() {
@@ -567,6 +592,11 @@
                 monthSelect.appendChild(option);
             }
             
+            const savedYm = localStorage.getItem('smt_ym');
+            if (savedYm) {
+                const parts = savedYm.split('-');
+                if (parts.length === 2) { yearSelect.value = parts[0]; monthSelect.value = parts[1]; }
+            }
             generateSendoTable();
         }
 
@@ -582,6 +612,7 @@
             const year = parseInt(document.getElementById('yearSelect').value, 10);
             const month = parseInt(document.getElementById('monthSelect').value, 10);
             const val = `${year}-${String(month).padStart(2, '0')}`;
+            localStorage.setItem('smt_ym', val);
             const tbody = document.getElementById('sendoBody');
             let html = '';
             
@@ -593,9 +624,9 @@
                 for (let row = 0; row < 5; row++) {
                     let td1 = (row === 0) ? d1Str : ""; let td4 = (row === 0) ? d2Str : ""; let td7 = (row === 0) ? d3Str : "";
                     html += `<tr>
-                        <td contenteditable="true" data-key="sendo_${val}_${i}_${row}_1">${td1}</td><td contenteditable="true" data-key="sendo_${val}_${i}_${row}_2"></td><td contenteditable="true" data-key="sendo_${val}_${i}_${row}_3"></td>
-                        <td contenteditable="true" data-key="sendo_${val}_${i}_${row}_4">${td4}</td><td contenteditable="true" data-key="sendo_${val}_${i}_${row}_5"></td><td contenteditable="true" data-key="sendo_${val}_${i}_${row}_6"></td>
-                        <td contenteditable="true" data-key="sendo_${val}_${i}_${row}_7">${td7}</td><td contenteditable="true" data-key="sendo_${val}_${i}_${row}_8"></td><td contenteditable="true" data-key="sendo_${val}_${i}_${row}_9"></td>
+                        <td class="date-cell">${td1}</td><td contenteditable="true" data-key="sendo_${val}_${i}_${row}_2"></td><td contenteditable="true" data-key="sendo_${val}_${i}_${row}_3"></td>
+                        <td class="date-cell">${td4}</td><td contenteditable="true" data-key="sendo_${val}_${i}_${row}_5"></td><td contenteditable="true" data-key="sendo_${val}_${i}_${row}_6"></td>
+                        <td class="date-cell">${td7}</td><td contenteditable="true" data-key="sendo_${val}_${i}_${row}_8"></td><td contenteditable="true" data-key="sendo_${val}_${i}_${row}_9"></td>
                     </tr>`;
                 }
             }
@@ -603,18 +634,37 @@
             loadData();
         }
 
-        function saveData() {
+        function saveDataCore() {
             document.querySelectorAll('[contenteditable="true"], .fill-blank, .doc-sign-input').forEach(cell => {
                 if(cell.dataset.key) { localStorage.setItem(cell.dataset.key, cell.innerText || cell.innerHTML); }
             });
+            const st = document.getElementById('saveStatus');
+            if (st) st.textContent = '保存済み ' + new Date().toLocaleTimeString('ja-JP');
+        }
+
+        function saveData() {
+            saveDataCore();
             alert('全タブのデータを保存しました。');
         }
+
+        let autoSaveTimer = null;
+        document.addEventListener('input', function(e) {
+            if (e.target && e.target.closest && e.target.closest('[data-key]')) {
+                clearTimeout(autoSaveTimer);
+                autoSaveTimer = setTimeout(saveDataCore, 500);
+            }
+        });
+        window.addEventListener('beforeunload', function() { saveDataCore(); });
 
         function loadData() {
             document.querySelectorAll('[contenteditable="true"], .fill-blank, .doc-sign-input').forEach(cell => {
                 if(cell.dataset.key) {
-                    const saved = localStorage.getItem(cell.dataset.key);
-                    if(saved !== null && saved !== "") { 
+                    let saved = localStorage.getItem(cell.dataset.key);
+                    if(saved !== null && saved !== "") {
+                        if(cell.classList.contains('g-input')) {
+                            const lb = cell.parentElement.querySelector('.g-label');
+                            if (lb) { const lt = lb.innerText.trim(); if (saved.startsWith(lt)) saved = saved.slice(lt.length).replace(/^[\s　]+/, ''); }
+                        }
                         if(cell.classList.contains('fill-blank') || cell.classList.contains('doc-sign-input') || cell.classList.contains('editable-line') || cell.tagName === 'P' || cell.tagName === 'DIV'){
                             cell.innerText = saved;
                         } else { cell.innerHTML = saved; }
@@ -699,7 +749,75 @@
             }
         }
 
-        window.onload = function() { initDateSelect(); loadData(); };
+        function toolKeys() {
+            const ks = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (/^(sendo_|s_\d|doc[1-9]_|d_|smt_)/.test(k)) ks.push(k);
+            }
+            return ks;
+        }
+
+        function exportData() {
+            const obj = {};
+            toolKeys().forEach(k => obj[k] = localStorage.getItem(k));
+            const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            const now = new Date();
+            a.href = URL.createObjectURL(blob);
+            a.download = 'store-tool-backup-' + now.getFullYear() + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0') + '.json';
+            a.click();
+            URL.revokeObjectURL(a.href);
+        }
+
+        function importData(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function() {
+                try {
+                    const obj = JSON.parse(reader.result);
+                    Object.keys(obj).forEach(k => localStorage.setItem(k, obj[k]));
+                    alert('データを読み込みました。');
+                    location.reload();
+                } catch (e) {
+                    alert('読み込みに失敗しました。書き出しファイルを選んでください。');
+                }
+            };
+            reader.readAsText(file);
+            input.value = '';
+        }
+
+        function clearAllData() {
+            if (!confirm('保存されている全データを消します。先に「書き出し」でバックアップしましたか？')) return;
+            toolKeys().forEach(k => localStorage.removeItem(k));
+            location.reload();
+        }
+
+        function clearSendoMonth() {
+            const val = localStorage.getItem('smt_ym') || '';
+            if (!confirm(val + ' の鮮度チェック記録を全部消します。よろしいですか？')) return;
+            const prefix = 'sendo_' + val + '_';
+            toolKeys().filter(k => k.startsWith(prefix)).forEach(k => localStorage.removeItem(k));
+            generateSendoTable();
+        }
+
+        function clearSeiso() {
+            if (!confirm('清掃表の記入を全部消します。ゴンドラ番号は残ります。よろしいですか？')) return;
+            toolKeys().filter(k => /^s_\d/.test(k)).forEach(k => localStorage.removeItem(k));
+            location.reload();
+        }
+
+        window.onload = function() {
+            initDateSelect();
+            loadData();
+            restorePrintToggles();
+            const savedTab = localStorage.getItem('smt_tab');
+            if (savedTab && document.getElementById(savedTab)) {
+                const btn = document.querySelector('.tab-btn[data-tab="' + savedTab + '"]');
+                if (btn) btn.click();
+            }
+        };
     </script>
 </body>
 </html>
