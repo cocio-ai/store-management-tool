@@ -100,6 +100,7 @@
         .dip-name { top: 76mm; left: 34mm; font-size: 21pt; }
         .dip-main { top: 106mm; left: 34mm; font-size: 13.5pt; line-height: 2.7; letter-spacing: 0; text-align: left; }
         .dip-date { top: 196mm; left: 34mm; font-size: 14pt; }
+        .dip-frame-guide { position: absolute; top: 24mm; left: 30mm; right: 30mm; bottom: 24mm; border: 1px dashed #d93025; pointer-events: none; }
         .dip-footer { top: 210mm; right: 34mm; font-size: 14pt; line-height: 2; text-align: right; }
 
         /* =========================================
@@ -201,6 +202,7 @@
         body.export-mode .doc-page { width: 794px !important; height: 1123px !important; max-height: 1123px !important; padding: 40px 50px !important; box-sizing: border-box !important; border: none !important; box-shadow: none !important; margin: 0 !important; background: white !important; overflow: hidden !important;}
         body.export-mode .doc-table th, body.export-mode .doc-table td { padding: 8px !important; font-size: 12px !important; }
         
+        body.export-mode .dip-frame-guide { display: none !important; }
         body.export-mode .diploma-print-area { width: 688px !important; height: 972px !important; border: none !important; box-shadow: none !important; margin: 0 !important; }
     </style>
 </head>
@@ -510,6 +512,7 @@
     <div id="diploma" class="tab-content" style="background-color: var(--bg-color);">
         <p class="exclude-print" style="text-align:center; color: #d93025; font-weight:bold;">※画面上の点線枠は印刷位置のガイドです。印刷時は「文字だけ」が印字されます。</p>
         <div class="diploma-print-area">
+            <div class="dip-frame-guide exclude-print"></div>
             
             <div class="brush-text dip-number" contenteditable="true" data-key="d_num">第 711 号</div>
             <div class="brush-text dip-title">卒業証書</div>
