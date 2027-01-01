@@ -113,7 +113,7 @@
             
             .header, .tabs, .controls, .action-btn, .print-control, .exclude-print { display: none !important; }
             .tab-content { display: none !important; }
-            .tab-content.active { display: block !important; width: 100% !important; padding: 5px 8px !important; box-sizing: border-box !important; margin: 0 !important; border: none !important; box-shadow: none !important; }
+            .tab-content.active { display: block !important; width: 100% !important; padding: 0 !important; box-sizing: border-box !important; margin: 0 !important; border: none !important; box-shadow: none !important; }
             
             table.op-table { width: 100% !important; min-width: 0 !important; max-width: 100% !important; table-layout: fixed !important; border-collapse: collapse !important; border: 2px solid #333 !important; page-break-inside: avoid !important; }
             #sendo, #seiso { overflow: hidden !important; }
@@ -141,10 +141,10 @@
 
             /* 入社手続書類：高さ固定を解除し、自然に収める */
             .doc-page { 
-                width: 111% !important; 
-                zoom: 0.9;
+                width: 100% !important; 
+                max-width: none !important;
                 height: auto !important; /* ピクセル固定を解除 */
-                padding: 10mm 12mm !important; /* 印刷に強いミリメートル指定 */
+                padding: 12mm 15mm !important; /* プリンタ余白でも見切れない安全余白 */
                 margin: 0 !important; 
                 box-sizing: border-box !important; 
                 page-break-after: always !important; /* ここで確実にページを割る */
@@ -159,6 +159,16 @@
             .doc-table th, .doc-table td { padding: 5px !important; font-size: 9.5pt !important; line-height: 1.25 !important; }
             .doc-body p { font-size: 10.5pt !important; line-height: 1.35 !important; margin: 4px 0 !important; }
             .doc-sign { font-size: 11pt !important; }
+            /* 誓約書・就業承諾書・身元保証契約書：A4 1枚全体を使う */
+            .doc-page-full { min-height: 272mm !important; display: flex !important; flex-direction: column !important; padding: 18mm 20mm !important; }
+            .doc-page-full .doc-title { font-size: 16pt !important; margin: 8mm 0 14mm 0 !important; }
+            .doc-page-full .doc-to { font-size: 12pt !important; line-height: 1.9 !important; margin-bottom: 12mm !important; }
+            .doc-page-full .doc-body p, .doc-page-full .doc-body li { font-size: 12pt !important; line-height: 2.0 !important; margin: 6mm 0 !important; }
+            .doc-page-full .doc-table th, .doc-page-full .doc-table td { padding: 6mm 4mm !important; font-size: 11.5pt !important; line-height: 1.6 !important; }
+            .doc-page-full .doc-date { margin-top: auto !important; font-size: 12pt !important; margin-bottom: 10mm !important; }
+            .doc-page-full .doc-sign { font-size: 12pt !important; max-width: 130mm !important; }
+            .doc-page-full .doc-sign-row { margin-bottom: 8mm !important; }
+            .doc-page-full .doc-sign-input { min-height: 8mm !important; }
             
             #diploma.tab-content.active { padding: 0 !important; }
             .diploma-print-area { page: diploma; width: 182mm !important; height: 257mm !important; zoom: 1; border: none !important; box-shadow: none !important; margin: 0 !important; }
@@ -201,6 +211,14 @@
         /* 画像化時の書類レイアウト強制指定（こちらは画面描画用なのでpx指定のままでOK） */
         body.export-mode .doc-page { width: 794px !important; height: 1123px !important; max-height: 1123px !important; padding: 40px 50px !important; box-sizing: border-box !important; border: none !important; box-shadow: none !important; margin: 0 !important; background: white !important; overflow: hidden !important;}
         body.export-mode .doc-table th, body.export-mode .doc-table td { padding: 8px !important; font-size: 12px !important; }
+        body.export-mode .doc-page-full { display: flex !important; flex-direction: column !important; padding: 68px 76px !important; }
+        body.export-mode .doc-page-full .doc-title { font-size: 22px !important; margin: 30px 0 53px 0 !important; }
+        body.export-mode .doc-page-full .doc-to { font-size: 16px !important; line-height: 1.9 !important; margin-bottom: 45px !important; }
+        body.export-mode .doc-page-full .doc-body p, body.export-mode .doc-page-full .doc-body li { font-size: 16px !important; line-height: 2.0 !important; margin: 23px 0 !important; }
+        body.export-mode .doc-page-full .doc-table th, body.export-mode .doc-page-full .doc-table td { padding: 23px 15px !important; font-size: 15px !important; line-height: 1.6 !important; }
+        body.export-mode .doc-page-full .doc-date { margin-top: auto !important; font-size: 16px !important; margin-bottom: 38px !important; }
+        body.export-mode .doc-page-full .doc-sign { font-size: 16px !important; max-width: 491px !important; }
+        body.export-mode .doc-page-full .doc-sign-row { margin-bottom: 30px !important; }
         
         body.export-mode .dip-frame-guide { display: none !important; }
         body.export-mode .diploma-print-area { width: 688px !important; height: 972px !important; border: none !important; box-shadow: none !important; margin: 0 !important; }
@@ -405,7 +423,7 @@
             </div>
         </div>
 
-        <div class="doc-page">
+        <div class="doc-page doc-page-full">
             <div class="print-control"><label><input type="checkbox" class="print-toggle" checked onchange="togglePrint(this)"> 🖨️ この書類を印刷する</label></div>
             <div class="doc-title"><span class="doc-title-line">誓　　約　　書</span></div>
             <div class="doc-to">セブン-イレブン<br>尾張旭晴丘町池上　店<br>オーナー　蟹江明雄　殿</div>
@@ -421,7 +439,7 @@
             </div>
         </div>
 
-        <div class="doc-page">
+        <div class="doc-page doc-page-full">
             <div class="print-control"><label><input type="checkbox" class="print-toggle" checked onchange="togglePrint(this)"> 🖨️ この書類を印刷する</label></div>
             <div class="doc-title"><span class="doc-title-line">就　業　承　諾　書</span></div>
             <div class="doc-to">セブン-イレブン<br>尾張旭晴丘町池上　店<br>オーナー　蟹江明雄　殿</div>
@@ -440,7 +458,7 @@
             </div>
         </div>
 
-        <div class="doc-page">
+        <div class="doc-page doc-page-full">
             <div class="print-control"><label><input type="checkbox" class="print-toggle" checked onchange="togglePrint(this)"> 🖨️ この書類を印刷する</label></div>
             <div class="doc-title"><span class="doc-title-line">身　元　保　証　契　約　書</span></div>
             <div class="doc-to">セブン-イレブン<br>尾張旭晴丘町池上　店<br>オーナー　蟹江明雄　殿</div>
